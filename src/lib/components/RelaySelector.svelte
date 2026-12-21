@@ -5,8 +5,10 @@
 	import Plus from '@lucide/svelte/icons/plus';
 	import RelayItem from './RelayItem.svelte';
 	import { relayActions, relayStore } from '$lib/stores/relay-store.svelte';
+	import { normalizeRelayUrl } from '$lib/relay-url';
 
 	let customRelayInput = $state('');
+	let inputError = $state<string | null>(null);
 
 	// Get all relays from the pool
 	const relays$ = relayPool.relays$;
@@ -19,11 +21,16 @@
 	);
 
 	function addCustomRelay() {
-		if (customRelayInput) {
-			relayPool.relay(new URL(customRelayInput).href);
-			relayActions.setSelectedRelays([...relayStore.selectedRelays, customRelayInput]);
-			customRelayInput = '';
+		if (!customRelayInput.trim()) return;
+		const url = normalizeRelayUrl(customRelayInput);
+		if (!url) {
+			inputError = 'Enter a relay hostname or a ws:// / wss:// URL';
+			return;
 		}
+		relayPool.relay(url);
+		relayActions.setSelectedRelays([...relayStore.selectedRelays, url]);
+		customRelayInput = '';
+		inputError = null;
 	}
 
 	function removeSelectedRelay(relays: string) {
@@ -40,14 +47,19 @@
 		<div class="flex gap-2">
 			<Input
 				bind:value={customRelayInput}
-				placeholder="wss://your-relay.com"
+				placeholder="relay.example.com"
 				class="flex-1"
+				aria-invalid={inputError ? true : undefined}
+				oninput={() => (inputError = null)}
 				onkeydown={(e) => e.key === 'Enter' && addCustomRelay()}
 			/>
-			<Button onclick={addCustomRelay} size="icon">
+			<Button onclick={addCustomRelay} size="icon" aria-label="Add relay">
 				<Plus class="h-4 w-4" />
 			</Button>
 		</div>
+		{#if inputError}
+			<p class="text-xs text-destructive">{inputError}</p>
+		{/if}
 	</div>
 
 	<div class="space-y-2">
