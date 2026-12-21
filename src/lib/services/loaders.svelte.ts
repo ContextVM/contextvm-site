@@ -31,7 +31,7 @@ export const eventLoader = createEventLoader(relayPool, {
 });
 
 /**
- * Request the latest events matching a filter once (completes on EOSE) and add them to the event store.
+ * Request the latest events matching a filter once (completes when relays EOSE/fail or the idle grace elapses) and add them to the event store.
  * Replaces the v6 `createTimelineLoader(...)()` one-shot call; v7 timeline loaders require explicit windows.
  */
 const requestTimeline = (relays: string[], filter: Filter) =>
