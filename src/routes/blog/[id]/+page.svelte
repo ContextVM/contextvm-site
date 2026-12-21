@@ -6,7 +6,6 @@
 	import { CONTEXTVM_PUBKEY } from '$lib/constants';
 	import { eventStore } from '$lib/services/eventStore';
 	import { addressLoader, createNoteEventLoader } from '$lib/services/loaders.svelte';
-	import { ReplaceableModel } from 'applesauce-core/models';
 	import { LongFormArticle } from 'nostr-tools/kinds';
 	import { marked } from 'marked';
 	import { decode, type AddressPointer } from 'nostr-tools/nip19';
@@ -40,7 +39,7 @@
 	let relayLoading = $state(true);
 	let embeddedNotes = $state<Record<string, Event | undefined>>({});
 	const article = $derived(addressLoader(pointer));
-	const storedArticle = $derived(eventStore.model(ReplaceableModel, pointer));
+	const storedArticle = $derived(eventStore.replaceable(pointer));
 	const articleEvent = $derived($storedArticle ?? data.article);
 	const blogHref = $derived<`/blog`>('/blog');
 

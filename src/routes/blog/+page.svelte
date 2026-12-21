@@ -2,7 +2,6 @@
 	import { articlesFilter } from '$lib/constants';
 	import { getArticleIdentifier } from '$lib/content/seo-snapshot';
 	import { eventStore } from '$lib/services/eventStore';
-	import { TimelineModel } from 'applesauce-core/models';
 	import ArticleCard from '$lib/components/ArticleCard.svelte';
 	import LoadingCard from '$lib/components/LoadingCard.svelte';
 	import { createBlogArticlesLoader } from '$lib/services/loaders.svelte';
@@ -13,7 +12,7 @@
 
 	let { data }: { data: PageData } = $props();
 
-	const liveArticles = eventStore.model(TimelineModel, articlesFilter);
+	const liveArticles = eventStore.timeline(articlesFilter);
 	let liveStatus = $state<'connecting' | 'available' | 'unavailable'>('connecting');
 	const articles = $derived.by(() => {
 		const byIdentifier = new Map<string, Event>();
