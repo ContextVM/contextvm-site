@@ -27,7 +27,6 @@
 	import { activeAccount } from '$lib/services/accountManager.svelte';
 	import { eventStore } from '$lib/services/eventStore';
 	import { createServerNotesLoader } from '$lib/services/loaders.svelte';
-	import { TimelineModel } from 'applesauce-core/models';
 	// NOTE: transport may be wrapped (payments middleware), so we access initialize via service.
 	import ToolCallForm from '$lib/components/ToolCallForm.svelte';
 	import ResourceReadForm from '$lib/components/ResourceReadForm.svelte';
@@ -133,7 +132,7 @@
 	);
 
 	const notesFilter = $derived(createServerNotesFilter(pubkey));
-	const notes = $derived(eventStore.model(TimelineModel, notesFilter));
+	const notes = $derived(eventStore.timeline(notesFilter));
 	const jumbleProfileUrl = $derived(`https://jumble.social/users/${npubEncode(pubkey)}`);
 
 	// Trigger notes loader
